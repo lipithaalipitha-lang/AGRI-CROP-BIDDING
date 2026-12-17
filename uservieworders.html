@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Orders — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold text-success mb-4"><i class="bi bi-bag-check me-2"></i>My Orders</h4>
+
+  {% if data %}
+  <div class="row g-3">
+    {% for order in data %}
+    {% set status = order.status %}
+    {% set status_map = {'Placed':'primary','In Progress':'warning','Delivered':'success','Cancelled':'danger'} %}
+    {% set status_color = status_map[status] if status in status_map else 'secondary' %}
+    <div class="col-md-6">
+      <div class="card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <div class="fw-bold">{{ order.order_code }}</div>
+            <div class="small text-muted">{{ order.timestamp.strftime('%d %b %Y') if order.timestamp else '' }}</div>
+          </div>
+          <span class="badge bg-{{ status_color }}-subtle text-{{ status_color }} border border-{{ status_color }}-subtle">{{ status }}</span>
+        </div>
+
+        <!-- Items preview -->
+        {% for item in order['items'][:2] %}
+        <div class="d-flex justify-content-between small text-muted mb-1">
+          <span>{{ item.CropName }} ({{ item.Quantity }} kg)</span>
+          <span>Rs.{{ item.Total }}</span>
+        </div>
+        {% endfor %}
+        {% if order['items']|length > 2 %}
+        <div class="small text-muted mb-2">+{{ order['items']|length - 2 }} more item(s)</div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+          <span class="fw-bold small">Total: Rs.{{ order.total }}</span>
+          <a href="/track_order/{{ order.order_code }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-geo-alt me-1"></i>Track
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-bag-x fs-1 d-block mb-3"></i>
+    No orders yet. <a href="/userviewcrops">Start bidding</a>.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

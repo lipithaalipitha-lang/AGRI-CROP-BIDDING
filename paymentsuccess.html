@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Order Confirmed — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:540px;margin:auto">
+
+  <div class="card p-5 text-center mb-4">
+    <div style="width:72px;height:72px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
+      <i class="bi bi-check-lg text-success" style="font-size:2rem"></i>
+    </div>
+    <h3 class="fw-bold text-success mb-1">Payment Successful!</h3>
+    <p class="text-muted mb-4">Your order is confirmed and delivery has been initiated.</p>
+    <div class="row g-3 mb-4">
+      <div class="col-6">
+        <div class="p-3 rounded" style="background:#f8f9fa">
+          <div class="small text-muted mb-1">Order Code</div>
+          <div class="fw-bold">{{ order_code }}</div>
+        </div>
+      </div>
+      <div class="col-6">
+        <div class="p-3 rounded" style="background:#f8f9fa">
+          <div class="small text-muted mb-1">Amount Paid</div>
+          <div class="fw-bold">Rs.{{ amount }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="p-3 rounded mb-4" style="background:#e8f5e9;border:1px solid #c8e6c9">
+      <div class="d-flex align-items-center justify-content-center gap-2 mb-1">
+        <i class="bi bi-truck text-success"></i>
+        <span class="fw-semibold text-success small">Delivery Created</span>
+      </div>
+      <p class="mb-0 small text-muted">Your crops are being packed. Expected delivery in <strong>3–5 days</strong>.</p>
+    </div>
+    <div class="d-grid gap-2">
+      <a href="/track_order/{{ order_code }}" class="btn btn-primary"><i class="bi bi-geo-alt me-1"></i>Track My Order</a>
+      <a href="/uservieworders" class="btn btn-outline-secondary">View All Orders</a>
+      <a href="/userviewcrops" class="btn btn-outline-success">Continue Bidding</a>
+    </div>
+  </div>
+
+  <div class="card p-4">
+    <h6 class="fw-bold mb-3">What happens next?</h6>
+    {% for step, title, desc in [
+      ('1','Farmer packs your order','The farmer is notified and begins packing your crops.'),
+      ('2','Pickup and dispatch','AgriCrop Logistics picks up from the farm and dispatches.'),
+      ('3','Live tracking','Track your shipment in real time from the Track Order page.'),
+      ('4','Delivery to your address','Your agent will deliver to your registered address.')
+    ] %}
+    <div class="d-flex gap-3 mb-3">
+      <div class="text-success fw-bold" style="min-width:24px">{{ step }}</div>
+      <div>
+        <div class="fw-semibold small">{{ title }}</div>
+        <div class="text-muted" style="font-size:12px">{{ desc }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Services — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="fw-bold text-success text-center mb-5">Our Services</h2>
+  <div class="row g-4">
+    {% set services = [
+      ('box-seam','Crop Listing','Farmers can list crops with images, quantity, and base price in minutes.'),
+      ('cash-stack','Live Bidding','Buyers compete with real-time bids until the farmer accepts.'),
+      ('credit-card','Secure Payment','Razorpay integration for fast, verified payments.'),
+      ('truck','Delivery Tracking','Integrated delivery orders with live status updates.'),
+      ('person-badge','Profile Management','Manage your farmer or buyer profile with ease.'),
+      ('headset','Support','Admin and staff teams available to resolve disputes.')
+    ] %}
+    {% for icon, title, desc in services %}
+    <div class="col-md-4">
+      <div class="card h-100 p-4 text-center">
+        <i class="bi bi-{{ icon }} fs-1 text-success mb-3"></i>
+        <h5>{{ title }}</h5>
+        <p class="text-muted">{{ desc }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

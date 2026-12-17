@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Payouts — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:800px">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-wallet2 me-2"></i>My Payouts</h4>
+    <a href="/usermainpage" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6">
+      <div class="card p-3 text-center shadow-sm">
+        <i class="bi bi-hourglass-split fs-2 text-warning mb-1"></i>
+        <div class="fw-bold fs-4">&#8377;{{ "%.0f"|format(total_pending) }}</div>
+        <div class="text-muted small">Pending</div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="card p-3 text-center shadow-sm">
+        <i class="bi bi-check-circle fs-2 text-success mb-1"></i>
+        <div class="fw-bold fs-4">&#8377;{{ "%.0f"|format(total_paid) }}</div>
+        <div class="text-muted small">Total Received</div>
+      </div>
+    </div>
+  </div>
+
+  {% if not payouts %}
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-wallet2 fs-1 d-block mb-2"></i>
+    No payout records yet. Payouts appear here after a buyer's order is confirmed.
+  </div>
+  {% else %}
+  <div class="d-flex flex-column gap-3">
+    {% for p in payouts %}
+    <div class="card shadow-sm p-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="fw-semibold">{{ p.crop_name or 'Crop' }}</div>
+          <div class="text-muted small">Order: {{ p.order_code }}</div>
+          <div class="text-muted small">
+            {{ p.created_at.strftime('%d %b %Y, %I:%M %p') if p.created_at else '' }}
+          </div>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold text-success fs-5">&#8377;{{ "%.0f"|format(p.amount_inr) }}</div>
+          {% if p.status == 'Paid' %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+              <i class="bi bi-check-circle me-1"></i>Paid
+            </span>
+            {% if p.paid_at %}
+              <div class="text-muted" style="font-size:11px">
+                {{ p.paid_at.strftime('%d %b %Y') }}
+              </div>
+            {% endif %}
+          {% else %}
+            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+              <i class="bi bi-hourglass-split me-1"></i>Pending
+            </span>
+            <div class="text-muted" style="font-size:11px">Admin will transfer soon</div>
+          {% endif %}
+        </div>
+      </div>
+      {% if p.admin_note %}
+      <div class="mt-2 text-muted small border-top pt-2">
+        <i class="bi bi-info-circle me-1"></i>{{ p.admin_note }}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

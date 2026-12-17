@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AgriCrop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <h3 class="fw-bold text-success mb-4">
+    Welcome, {{ session.get('farmername', 'User') }}
+  </h3>
+
+  {% if not has_bank %}
+  <div class="alert alert-warning d-flex align-items-center mb-4">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <div>
+          <strong>Bank account not registered.</strong>
+          You won't receive payouts until you
+          <a href="{{ url_for('farmer_bank') }}" class="alert-link">
+              register your bank account
+          </a>.
+      </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    {% set tiles = [
+      ('/userviewcrops','box-seam','Browse Crops','View all available crop listings'),
+      ('/useraddcrop','plus-circle','List a Crop','Add your own crop for bidding'),
+      ('/uservieworders','bag-check','My Orders','Track your placed orders'),
+      ('/cart','cart3','My Cart','View accepted bids in cart'),
+      ('/userviewprofile','person-gear','My Profile','Update your profile details'),
+      ('/farmer_bank','bank','Bank Account','Register account for direct payouts'),
+      ('/farmer_payouts','cash-stack','My Payouts','View all payouts received'),
+      ('/crop_analytics','bar-chart-line','Crop Analytics','Highest bid, avg, earnings per crop'),
+    ] %}
+
+    {% for url, icon, title, desc in tiles %}
+    <div class="col-md-4 col-sm-6">
+      <a href="{{ url }}" class="text-decoration-none">
+        <div class="card h-100 p-4 text-center hover-card">
+          <i class="bi bi-{{ icon }} fs-1 text-success mb-2"></i>
+          <h5 class="mb-1">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+
+<style>
+.hover-card:hover{
+    box-shadow:0 4px 16px rgba(46,125,50,.2);
+    transform:translateY(-2px);
+    transition:.2s;
+}
+</style>
+{% endblock %}

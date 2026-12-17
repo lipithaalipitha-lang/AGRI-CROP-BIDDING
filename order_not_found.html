@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Order Not Found — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 text-center">
+
+      {% if payment_pending %}
+      <!-- Payment not completed -->
+      <div class="mb-4">
+        <i class="bi bi-credit-card-2-front text-warning" style="font-size:64px;"></i>
+      </div>
+      <h4 class="fw-bold mb-2">Payment Not Completed</h4>
+      <p class="text-muted mb-4">
+        Your order <strong>{{ order_code }}</strong> has not been placed yet because
+        the payment was not completed. Please go to your cart and complete the payment
+        to place your order.
+      </p>
+      <a href="/userviewaddtocart" class="btn btn-success me-2">
+        <i class="bi bi-cart me-1"></i>Go to Cart
+      </a>
+      <a href="/userviewcrops" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Browse Crops
+      </a>
+
+      {% else %}
+      <!-- Order not found at all -->
+      <div class="mb-4">
+        <i class="bi bi-bag-x text-danger" style="font-size:64px;"></i>
+      </div>
+      <h4 class="fw-bold mb-2">Order Not Found</h4>
+      <p class="text-muted mb-4">
+        We couldn't find an order with code <strong>{{ order_code }}</strong>.
+        It may have been removed or the link is incorrect.
+      </p>
+      <a href="/uservieworders" class="btn btn-success me-2">
+        <i class="bi bi-bag-check me-1"></i>My Orders
+      </a>
+      <a href="/userviewcrops" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Browse Crops
+      </a>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

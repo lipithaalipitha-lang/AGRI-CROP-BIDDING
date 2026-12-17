@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Payment — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:480px">
+  <div class="card p-4">
+    <div class="card-header mb-3">
+      <h4 class="mb-0"><i class="bi bi-credit-card me-2"></i>Payment</h4>
+    </div>
+    <table class="table table-borderless mb-4">
+      <tr><th>Crop</th><td>{{ bid.CropName }}</td></tr>
+      <tr><th>Farmer</th><td>{{ bid.FarmerName }}</td></tr>
+      <tr><th>Quantity</th><td>{{ bid.Quantity }} kg</td></tr>
+      <tr><th>Price</th><td>₹{{ bid.Price }}/kg</td></tr>
+      <tr class="table-success"><th>Total</th><td><strong>₹{{ bid.Total }}</strong></td></tr>
+    </table>
+    <button id="pay-btn" class="btn btn-primary w-100">
+      <i class="bi bi-shield-check me-1"></i>Pay ₹{{ bid.Total }} Securely
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('pay-btn').onclick = function() {
+  const options = {
+    key:       '{{ razorpay_key }}',
+    amount:    {{ amount }},
+    currency:  'INR',
+    order_id:  '{{ razorpay_order_id }}',
+    name:      'AgriCrop',
+    description: 'Crop payment',
+    handler: function(response) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/payment_success';
+      ['razorpay_payment_id','razorpay_order_id','razorpay_signature'].forEach(k => {
+        const inp = document.createElement('input');
+        inp.type='hidden'; inp.name=k; inp.value=response[k];
+        form.appendChild(inp);
+      });
+      document.body.appendChild(form);
+      form.submit();
+    },
+    theme: { color: '#2e7d32' }
+  };
+  new Razorpay(options).open();
+};
+</script>
+{% endblock %}

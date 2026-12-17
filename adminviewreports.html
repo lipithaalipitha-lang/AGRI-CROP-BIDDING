@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Reports — Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-flag-fill me-2"></i>Reported Queries</h4>
+    <a href="/adminmainpage" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>#</th><th>User ID</th><th>Query</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for r in data %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td><small>{{ r.get('UserId','—') }}</small></td>
+          <td>{{ r.get('Query', r.get('Message','—')) }}</td>
+          <td>
+            <span class="badge bg-{{ 'success' if r.get('Status') == 'Resolved' else 'warning text-dark' }}">
+              {{ r.get('Status','Open') }}
+            </span>
+          </td>
+          <td><small class="text-muted">{{ r.get('Date','—') }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No reports found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

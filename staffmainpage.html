@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h3 class="fw-bold text-success mb-4">Staff Dashboard</h3>
+  <div class="row g-4">
+    {% set tiles = [
+      ('/staffviewcrops','box-seam','Crops','View all crop listings'),
+      ('/staffviewbidding','hammer','Bidding','View all bids'),
+      ('/staffviewusers','people','Users','View registered users'),
+      ('/staffviewinfos','info-circle','Infos','View info requests'),
+      ('/staffviewprofile','person-gear','My Profile','Update staff profile'),
+      ('/stafflogs','journal-text','Activity Logs','See all staff actions and audit trail'),
+    ] %}
+    {% for url, icon, title, desc in tiles %}
+    <div class="col-md-4 col-sm-6">
+      <a href="{{ url }}" class="text-decoration-none">
+        <div class="card h-100 p-4 text-center">
+          <i class="bi bi-{{ icon }} fs-1 text-success mb-2"></i>
+          <h5 class="mb-1">{{ title }}</h5>
+          <p class="text-muted small mb-0">{{ desc }}</p>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

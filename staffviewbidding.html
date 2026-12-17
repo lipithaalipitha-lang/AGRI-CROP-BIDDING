@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Bidding — Staff{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-hammer me-2"></i>All Bids</h4>
+    <a href="/staffmainpage" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Dashboard</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Crop</th>
+          <th>Farmer</th>
+          <th>Buyer ID</th>
+          <th>Qty (kg)</th>
+          <th>Bid (₹/kg)</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in data %}
+        {% set crop_name   = b.get('CropName',   '—') %}
+        {% set farmer_name = b.get('FarmerName', '—') %}
+        {% set user_id     = b.get('UserId',     '—') %}
+        {% set quantity    = b.get('Quantity',   0) | int %}
+        {% set bid_amount  = b.get('BidAmount',  b.get('Price', 0)) | int %}
+        {% set status      = b.get('Status',     '—') %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td class="fw-semibold">{{ crop_name }}</td>
+          <td>{{ farmer_name }}</td>
+          <td><small class="text-muted">{{ user_id }}</small></td>
+          <td>{{ quantity }} kg</td>
+          <td>₹{{ bid_amount }}</td>
+          <td>₹{{ quantity * bid_amount }}</td>
+          <td>
+            {% if status == 'Accepted' %}
+              <span class="badge bg-success">Accepted</span>
+            {% elif status == 'Pending' %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ status }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No bids found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

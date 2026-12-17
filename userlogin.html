@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}User Login — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:440px">
+  <div class="card p-4">
+    <div class="card-header text-center mb-3 rounded-top">
+      <h4 class="mb-0"><i class="bi bi-person-circle me-2"></i>User Login</h4>
+    </div>
+    {% if msg %}<div class="msg-box msg-err">{{ msg }}</div>{% endif %}
+    <form method="POST" action="/userlogin">
+      <div class="mb-3">
+        <label class="form-label">Username</label>
+        <input type="text" name="uname" class="form-control" required autofocus/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="pwd" class="form-control" required/>
+      </div>
+      <button class="btn btn-primary w-100 mb-2">Login</button>
+      <div class="text-center small">
+        <a href="/userforgotpassword">Forgot password?</a> &nbsp;|&nbsp;
+        <a href="/newuser">Register</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

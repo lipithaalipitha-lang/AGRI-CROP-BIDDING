@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Contact — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:640px">
+  <h2 class="fw-bold text-success mb-4"><i class="bi bi-envelope me-2"></i>Contact Us</h2>
+  {% if msg %}
+  <div class="msg-box {{ 'msg-ok' if 'success' in msg.lower() else 'msg-err' }}">{{ msg }}</div>
+  {% endif %}
+  <div class="card p-4">
+    <form method="POST" action="/contact">
+      <div class="mb-3">
+        <label class="form-label">Your Name</label>
+        <input type="text" name="cname" class="form-control" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Subject</label>
+        <input type="text" name="subject" class="form-control" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Message</label>
+        <textarea name="message" class="form-control" rows="5" required></textarea>
+      </div>
+      <button class="btn btn-primary w-100">Send Message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

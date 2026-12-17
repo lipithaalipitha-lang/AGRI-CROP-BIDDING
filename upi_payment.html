@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Pay via UPI — AgriCrop{% endblock %}
+{% block head %}
+<style>
+  .qr-card { max-width: 420px; margin: auto; }
+  .qr-wrap {
+    border: 2px solid #e0e0e0; border-radius: 16px;
+    padding: 20px; display: inline-block; background: #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,.08);
+  }
+  .qr-wrap img { width: 220px; height: 220px; display: block; }
+  .upi-badge {
+    display: flex; align-items: center; justify-content: center;
+    gap: 6px; font-size: 12px; color: #555; margin-top: 10px;
+  }
+  .timer-ring { position: relative; display: inline-block; }
+  .status-box {
+    border-radius: 12px; padding: 16px; text-align: center;
+    font-weight: 600; font-size: 15px; transition: all .3s;
+  }
+  .status-pending  { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; }
+  .status-success  { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+  .status-failed   { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+  .upi-apps { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .upi-app-btn {
+    padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid #ddd; background: #fff; cursor: pointer;
+    text-decoration: none; color: #333; transition: border-color .15s;
+  }
+  .upi-app-btn:hover { border-color: #2e7d32; color: #2e7d32; }
+  .countdown { font-size: 13px; color: #888; }
+  .countdown span { font-weight: 600; color: #e65100; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+<div class="qr-card">
+
+  <h4 class="fw-bold text-success mb-1"><i class="bi bi-qr-code me-2"></i>Pay via UPI</h4>
+  <p class="text-muted small mb-4">Scan the QR below with any UPI app — PhonePe, GPay, Paytm, or BHIM</p>
+
+  <!-- Amount -->
+  <div class="p-3 rounded mb-4" style="background:#f1f8e9;border:1px solid #c8e6c9">
+    <div class="small text-muted mb-1">Amount to pay</div>
+    <div class="fw-bold fs-3 text-success">₹{{ "%.2f"|format(amount) }}</div>
+    <div class="small text-muted mt-1">Order: <strong>{{ order_code }}</strong></div>
+  </div>
+
+  <!-- QR code -->
+  <div class="d-flex justify-content-center mb-3">
+    <div class="qr-wrap">
+      <img src="data:image/png;base64,{{ qr_b64 }}"
+           alt="UPI QR code for order {{ order_code }}"/>
+      <div class="upi-badge">
+        <i class="bi bi-shield-check text-success"></i>
+        Unique QR for this order only
+      </div>
+    </div>
+  </div>
+
+  <!-- Or pay via UPI ID directly -->
+  <div class="mb-3">
+    <div class="small text-muted mb-1">Or enter UPI ID manually</div>
+    <div class="d-flex gap-2 justify-content-center align-items-center">
+      <code class="fs-6 bg-light px-3 py-2 rounded" id="upi-id-text">{{ upi_id }}</code>
+      <button class="btn btn-outline-secondary btn-sm" onclick="copyUPI()">
+        <i class="bi bi-clipboard"></i>
+      </button>
+    </div>
+    <div class="small text-muted mt-1">
+      Reference: <strong>{{ txn_ref }}</strong>
+      <button class="btn btn-link btn-sm p-0 ms-1" onclick="copyRef()">
+        <i class="bi bi-clipboard" style="font-size:11px"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick open in UPI app buttons -->
+  <div class="mb-4">
+    <div class="small text-muted mb-2">Open directly in app</div>
+    <div class="upi-apps">
+      <a href="{{ upi_url }}" class="upi-app-btn">📱 PhonePe</a>
+      <a href="{{ upi_url }}" class="upi-app-btn">🟢 GPay</a>
+      <a href="{{ upi_url }}" class="upi-app-btn">💙 Paytm</a>
+      <a href="{{ upi_url }}" class="upi-app-btn">🔵 BHIM</a>
+    </div>
+  </div>
+
+  <!-- Status box (auto-updates) -->
+  <div class="status-box status-pending mb-3" id="status-box">
+    <i class="bi bi-hourglass-split me-1"></i>
+    Waiting for payment...
+  </div>
+
+  <!-- Countdown timer -->
+  <div class="countdown mb-4">
+    QR expires in <span id="countdown">{{ expires_in }}:00</span>
+  </div>
+
+  <!-- Manual confirm fallback -->
+  <form method="POST" action="/confirm_upi_payment" id="confirm-form">
+    <input type="hidden" name="txn_ref" value="{{ txn_ref }}"/>
+    <input type="hidden" name="order_code" value="{{ order_code }}"/>
+    <button type="submit" class="btn btn-outline-success btn-sm">
+      <i class="bi bi-check-circle me-1"></i>I have paid — confirm manually
+    </button>
+  </form>
+
+  <div class="mt-3">
+    <a href="/cart" class="btn btn-link btn-sm text-muted">← Back to cart</a>
+  </div>
+
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const txnRef    = "{{ txn_ref }}";
+const orderCode = "{{ order_code }}";
+let   pollTimer, countdownTimer;
+const expiresIn = Number("{{ expires_in | default(10) }}");
+let seconds = expiresIn * 60;
+
+// Auto-poll for payment status every 5 seconds
+function pollStatus() {
+  fetch('/check_upi_status/' + txnRef)
+    .then(r => r.json())
+    .then(d => {
+      const box = document.getElementById('status-box');
+      if (d.status === 'paid') {
+        box.className = 'status-box status-success mb-3';
+        box.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i>Payment confirmed! Redirecting...';
+        clearInterval(pollTimer);
+        clearInterval(countdownTimer);
+        setTimeout(() => { window.location = '/paymentsuccess?order=' + orderCode; }, 1800);
+      } else if (d.status === 'amount_mismatch') {
+        box.className = 'status-box status-failed mb-3';
+        box.innerHTML = '<i class="bi bi-exclamation-circle me-1"></i>Amount mismatch detected. Contact support.';
+        clearInterval(pollTimer);
+      } else if (d.status === 'expired') {
+        box.className = 'status-box status-failed mb-3';
+        box.innerHTML = '<i class="bi bi-clock me-1"></i>QR expired. Please go back and retry.';
+        clearInterval(pollTimer);
+        clearInterval(countdownTimer);
+      }
+    })
+    .catch(() => {});
+}
+
+// Countdown timer
+function tick() {
+  seconds--;
+  if (seconds <= 0) {
+    clearInterval(countdownTimer);
+    document.getElementById('countdown').textContent = '0:00';
+    return;
+  }
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  document.getElementById('countdown').textContent = m + ':' + String(s).padStart(2,'0');
+}
+
+function copyUPI() {
+  navigator.clipboard.writeText(document.getElementById('upi-id-text').textContent.trim());
+  alert('UPI ID copied!');
+}
+function copyRef() {
+  navigator.clipboard.writeText(txnRef);
+}
+
+pollTimer      = setInterval(pollStatus, 5000);
+countdownTimer = setInterval(tick, 1000);
+pollStatus();   // immediate first check
+</script>
+{% endblock %}

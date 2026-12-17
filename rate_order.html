@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Rate Your Order — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:640px">
+  <div class="card p-4 shadow-sm">
+    <div class="d-flex align-items-center justify-content-between mb-4">
+      <h4 class="mb-0 fw-bold"><i class="bi bi-star-half me-2 text-warning"></i>Rate Your Order</h4>
+      <a href="/uservieworders" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+    <p class="text-muted small mb-4">Order <strong>{{ order_code }}</strong> — share your experience with each crop.</p>
+
+    <form method="POST">
+      {% for item in order.get('items', []) %}
+      {% set cid = item.get('CropId', loop.index|string) %}
+      <div class="card mb-3 border-0 bg-light p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="fw-semibold">{{ item.CropName }}</span>
+          <span class="text-muted small">by {{ item.FarmerName }}</span>
+        </div>
+
+        <!-- Hidden radio inputs for form submission -->
+        {% for star in [1,2,3,4,5] %}
+        <input type="radio" name="rating_{{ cid }}" id="r_{{ cid }}_{{ star }}"
+               value="{{ star }}" style="display:none" required>
+        {% endfor %}
+
+        <!-- Clickable star display -->
+        <div class="star-row mb-3" data-group="{{ cid }}" style="font-size:2rem;cursor:pointer;user-select:none;letter-spacing:4px">
+          <span class="star" data-val="1" style="color:#ddd">★</span>
+          <span class="star" data-val="2" style="color:#ddd">★</span>
+          <span class="star" data-val="3" style="color:#ddd">★</span>
+          <span class="star" data-val="4" style="color:#ddd">★</span>
+          <span class="star" data-val="5" style="color:#ddd">★</span>
+        </div>
+        <div class="star-hint text-muted small mb-2" id="hint_{{ cid }}">Click a star to rate</div>
+
+        <textarea name="review_{{ cid }}" class="form-control form-control-sm"
+                  rows="2" placeholder="Write a short review (optional)"></textarea>
+      </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-warning w-100 fw-semibold mt-2">
+        <i class="bi bi-send me-1"></i>Submit Ratings
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+const labels = ['','Terrible','Poor','Average','Good','Excellent'];
+
+document.querySelectorAll('.star-row').forEach(row => {
+  const group  = row.dataset.group;
+  const stars  = row.querySelectorAll('.star');
+  const hint   = document.getElementById('hint_' + group);
+  let selected = 0;
+
+  function paint(upTo, color) {
+    stars.forEach(s => {
+      s.style.color = +s.dataset.val <= upTo ? color : (selected >= +s.dataset.val ? '#ffc107' : '#ddd');
+    });
+  }
+
+  stars.forEach(star => {
+    const val = +star.dataset.val;
+
+    star.addEventListener('mouseenter', () => {
+      stars.forEach(s => s.style.color = +s.dataset.val <= val ? '#ffca28' : (selected >= +s.dataset.val ? '#ffc107' : '#ddd'));
+      hint.textContent = labels[val];
+    });
+
+    star.addEventListener('mouseleave', () => {
+      stars.forEach(s => s.style.color = selected >= +s.dataset.val ? '#ffc107' : '#ddd');
+      hint.textContent = selected ? labels[selected] : 'Click a star to rate';
+    });
+
+    star.addEventListener('click', () => {
+      selected = val;
+      // Check the hidden radio
+      const radio = document.getElementById('r_' + group + '_' + val);
+      if (radio) radio.checked = true;
+      // Paint all selected stars gold
+      stars.forEach(s => s.style.color = +s.dataset.val <= val ? '#ffc107' : '#ddd');
+      hint.textContent = '★ ' + labels[val];
+      hint.style.color = '#ffc107';
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Bank Account — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:540px">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0"><i class="bi bi-bank me-2 text-success"></i>Bank Account</h4>
+    <a href="/usermainpage" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+          {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if msg %}<div class="alert alert-danger">{{ msg }}</div>{% endif %}
+
+  <div class="card shadow-sm p-4">
+    <p class="text-muted small mb-4">
+      <i class="bi bi-info-circle me-1"></i>
+      Your bank details are used by the admin to manually transfer your earnings after a buyer's payment is confirmed.
+      Add at least one of — Bank Account or UPI ID.
+    </p>
+
+    <form method="POST" action="/farmer_bank">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Account Holder Name</label>
+        <input type="text" name="account_holder" class="form-control"
+               value="{{ existing.account_holder_name if existing else '' }}" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Account Number</label>
+        <input type="text" name="account_number" class="form-control"
+               value="{{ existing.account_number if existing else '' }}"/>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-7">
+          <label class="form-label fw-semibold">IFSC Code</label>
+          <input type="text" name="ifsc_code" class="form-control"
+                 value="{{ existing.ifsc_code if existing else '' }}"
+                 placeholder="e.g. SBIN0001234"/>
+        </div>
+        <div class="col-5">
+          <label class="form-label fw-semibold">Account Type</label>
+          <select name="account_type" class="form-select">
+            <option value="savings" {{ 'selected' if existing and existing.account_type == 'savings' }}>Savings</option>
+            <option value="current" {{ 'selected' if existing and existing.account_type == 'current' }}>Current</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">UPI ID <span class="text-muted fw-normal small">(optional)</span></label>
+        <input type="text" name="upi_id" class="form-control"
+               value="{{ existing.upi_id if existing else '' }}"
+               placeholder="e.g. yourname@upi"/>
+        <div class="form-text">Easier for admin to transfer directly via UPI.</div>
+      </div>
+
+      <button type="submit" class="btn btn-success w-100">
+        <i class="bi bi-save me-1"></i>
+        {{ 'Update Bank Details' if existing else 'Save Bank Details' }}
+      </button>
+    </form>
+  </div>
+
+  {% if existing %}
+  <div class="card mt-3 p-3 shadow-sm bg-light">
+    <div class="fw-semibold mb-2 small text-muted text-uppercase">Saved Details</div>
+    <div class="small"><span class="text-muted">Holder:</span> {{ existing.account_holder_name }}</div>
+    {% if existing.account_number %}
+    <div class="small"><span class="text-muted">Account:</span> {{ existing.account_number }} ({{ existing.account_type }})</div>
+    <div class="small"><span class="text-muted">IFSC:</span> {{ existing.ifsc_code }}</div>
+    {% endif %}
+    {% if existing.upi_id %}
+    <div class="small"><span class="text-muted">UPI:</span> {{ existing.upi_id }}</div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

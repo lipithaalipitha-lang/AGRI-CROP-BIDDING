@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}My Cart — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold text-success mb-4"><i class="bi bi-cart3 me-2"></i>My Cart</h4>
+
+  {% if data %}
+  <div class="table-responsive mb-4">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Crop</th>
+          <th>Farmer</th>
+          <th>Qty (kg)</th>
+          <th>Price (₹/kg)</th>
+          <th>Total (₹)</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in data %}
+        <tr>
+          <td class="fw-semibold">{{ item.CropName }}</td>
+          <td>{{ item.FarmerName }}</td>
+          <td>{{ item.Quantity }}</td>
+          <td>₹{{ item.Price }}</td>
+          <td>₹{{ item.Total }}</td>
+          <td><span class="badge bg-info text-dark">{{ item.Status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="table-success fw-bold">
+          <td colspan="4" class="text-end">Grand Total</td>
+          <td>₹{{ total }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Checkout -->
+  <div class="card p-4" style="max-width:420px">
+    <h5 class="mb-3">Proceed to Payment</h5>
+    <p class="mb-1 fw-bold fs-5">Total: <span class="text-success">₹{{ total }}</span></p>
+
+    <div class="d-grid gap-2 mt-3">
+      <!-- Option 1: Razorpay (card/netbanking/UPI via Razorpay gateway) -->
+      <button id="pay-btn" class="btn btn-primary">
+        <i class="bi bi-credit-card me-2"></i>Pay via Card / Net Banking
+      </button>
+
+      <!-- Option 2: Direct UPI QR (dynamic, per-order) -->
+      <form method="POST" action="/create_order_for_upi" id="upi-form">
+        <button type="submit" class="btn btn-success w-100">
+          <i class="bi bi-qr-code me-2"></i>Pay via UPI / QR Code
+        </button>
+      </form>
+    </div>
+
+    <div class="mt-3 p-2 rounded text-center" style="background:#f1f8e9;font-size:12px;color:#555">
+      <i class="bi bi-shield-check text-success me-1"></i>
+      UPI QR is unique to your order — no static QR shared across users
+    </div>
+  </div>
+
+  {% else %}
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-cart-x fs-1"></i>
+    <p class="mt-3">Your cart is empty. <a href="/userviewcrops">Browse crops</a> to place bids.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if data %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById('pay-btn').addEventListener('click', async () => {
+  const res  = await fetch('/create_payment_order', { method: 'POST' });
+  const data = await res.json();
+
+  const options = {
+    key:        '{{ razorpay_key_id }}',
+    amount:     data.amount,
+    currency:   'INR',
+    order_id:   data.order_id,
+    name:       'AgriCrop',
+    description:'Crop Purchase',
+    handler: function(response) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/payment_success';
+      ['razorpay_payment_id','razorpay_order_id','razorpay_signature'].forEach(k => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = k; inp.value = response[k];
+        form.appendChild(inp);
+      });
+      document.body.appendChild(form);
+      form.submit();
+    },
+    theme: { color: '#2e7d32' }
+  };
+  new Razorpay(options).open();
+});
+</script>
+{% endif %}
+{% endblock %}

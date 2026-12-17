@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Browse Crops — AgriCrop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    {% if owndata %}
+    <h4 class="fw-bold text-success mb-3">
+        <i class="bi bi-person-check me-2"></i>My Listed Crops
+    </h4>
+
+    <div class="row g-3 mb-5">
+        {% for crop in owndata %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>{{ crop.CropName }}</h5>
+
+                    <span class="badge bg-secondary mb-2">
+                        {{ crop.CropType }}
+                    </span>
+
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td><b>Quantity</b></td>
+                            <td>{{ crop.Quantity }} kg</td>
+                        </tr>
+                        <tr>
+                            <td><b>Base Price</b></td>
+                            <td>₹{{ crop.Price }}/kg</td>
+                        </tr>
+                        <tr>
+                            <td><b>Posted</b></td>
+                            <td>{{ crop.PostedDate }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Comments</b></td>
+                            <td>{{ crop.Comments }}</td>
+                        </tr>
+                    </table>
+
+                    <a href="/view_crop_bids/{{ crop.id }}" class="btn btn-success btn-sm w-100">
+                        View Bids
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <h4 class="fw-bold text-success mb-3">
+        <i class="bi bi-grid me-2"></i>Available Crops
+    </h4>
+
+    {% if othersdata %}
+    <div class="row g-3">
+        {% for crop in othersdata %}
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+
+                    <h5>{{ crop.CropName }}</h5>
+
+                    <span class="badge bg-success mb-2">
+                        {{ crop.CropType }}
+                    </span>
+
+                    <table class="table table-sm table-borderless">
+                        <tr>
+                            <td><b>Farmer</b></td>
+                            <td>{{ crop.FarmerName }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Quantity</b></td>
+                            <td>{{ crop.Quantity }} kg</td>
+                        </tr>
+                        <tr>
+                            <td><b>Base Price</b></td>
+                            <td>₹{{ crop.Price }}/kg</td>
+                        </tr>
+                        <tr>
+                            <td><b>Phone</b></td>
+                            <td>{{ crop.PhoneNumber }}</td>
+                        </tr>
+                        <tr>
+                            <td><b>Comments</b></td>
+                            <td>{{ crop.Comments }}</td>
+                        </tr>
+                    </table>
+
+                    <form method="POST" action="/select_crop">
+                        <input type="hidden" name="crop_id" value="{{ crop.id }}">
+                        <button class="btn btn-primary btn-sm w-100">
+                            Place Bid
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="alert alert-info text-center">
+        No crops listed by other farmers yet.
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

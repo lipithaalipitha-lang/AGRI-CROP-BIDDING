@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block title %}Gallery — AgriCrop{% endblock %}
+{% block head %}
+<style>
+  .gallery-card {
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .gallery-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.15); }
+  .gallery-card img {
+    width: 100%; height: 200px; object-fit: cover; display: block;
+    transition: transform .3s;
+  }
+  .gallery-card:hover img { transform: scale(1.05); }
+  .gallery-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,.7));
+    color: #fff; padding: 24px 12px 12px;
+  }
+  .gallery-tag {
+    display: inline-block; font-size: 10px; font-weight: 600;
+    background: var(--green2); color: #fff;
+    padding: 2px 8px; border-radius: 20px; margin-bottom: 4px;
+  }
+  .gallery-title { font-weight: 600; font-size: 14px; margin: 0; }
+
+  /* Lightbox */
+  .lightbox {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,.9); align-items: center; justify-content: center;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox img { max-width: 90vw; max-height: 85vh; border-radius: 8px; object-fit: contain; }
+  .lightbox-close {
+    position: absolute; top: 20px; right: 24px;
+    color: #fff; font-size: 2rem; cursor: pointer; line-height: 1;
+  }
+  .lightbox-caption {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    color: #fff; font-size: 14px; background: rgba(0,0,0,.5);
+    padding: 6px 16px; border-radius: 20px; white-space: nowrap;
+  }
+  .filter-btn { border-radius: 20px; font-size: 13px; }
+  .filter-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-success">Crop Gallery</h2>
+    <p class="text-muted">Fresh produce from verified farmers across India</p>
+  </div>
+
+  <!-- Filter buttons -->
+  <div class="d-flex flex-wrap gap-2 justify-content-center mb-4">
+    <button class="btn btn-outline-success filter-btn active" onclick="filter('all', this)">All</button>
+    <button class="btn btn-outline-success filter-btn" onclick="filter('grain', this)">Grain</button>
+    <button class="btn btn-outline-success filter-btn" onclick="filter('vegetable', this)">Vegetables</button>
+    <button class="btn btn-outline-success filter-btn" onclick="filter('fruit', this)">Fruits</button>
+    <button class="btn btn-outline-success filter-btn" onclick="filter('spice', this)">Spices</button>
+    <button class="btn btn-outline-success filter-btn" onclick="filter('fibre', this)">Fibre</button>
+  </div>
+
+  <!-- Gallery grid -->
+  <div class="row g-3" id="gallery-grid">
+
+        {% set crops = [
+      ('Wheat',     'grain',     '/static/gallery/wheat.jpeg',     'Punjab, India'),
+      ('Rice',      'grain',     '/static/gallery/rice.jpeg',      'West Bengal'),
+      ('Tomato',    'vegetable', '/static/gallery/tomato.jpeg',    'Maharashtra'),
+      ('Mango',     'fruit',     '/static/gallery/mango.jpeg',     'Andhra Pradesh'),
+      ('Maize',     'grain',     '/static/gallery/maize.jpeg',     'Rajasthan'),
+      ('Onion',     'vegetable', '/static/gallery/onion.jpeg',     'Nashik'),
+      ('Cotton',    'fibre',     '/static/gallery/cotton.jpeg',    'Gujarat'),
+      ('Sugarcane', 'grain',     '/static/gallery/sugarcane.jpeg', 'Uttar Pradesh'),
+      ('Chilli',    'spice',     '/static/gallery/chilli.jpeg',    'Andhra Pradesh'),
+      ('Banana',    'fruit',     '/static/gallery/banana.jpeg',    'Tamil Nadu'),
+      ('Soybean',   'grain',     '/static/gallery/soybean.jpeg',   'Madhya Pradesh'),
+      ('Potato',    'vegetable', '/static/gallery/potato.jpeg',    'Uttar Pradesh'),
+      ('Pepper',    'spice',     '/static/gallery/pepper.jpeg',    'Kerala'),
+    ] %}
+
+    {% for name, category, img_url, region in crops %}
+    <div class="col-6 col-md-4 col-lg-3 gallery-item" data-category="{{ category }}">
+      <div class="gallery-card" onclick="openLightbox('{{ img_url }}', '{{ name }} — {{ region }}')">
+        <img src="{{ img_url }}" alt="{{ name }} crop from {{ region }}"
+             onerror="this.src='https://placehold.co/400x200/e8f5e9/2e7d32?text={{ name }}'"/>
+        <div class="gallery-overlay">
+          <div class="gallery-tag">{{ category | capitalize }}</div>
+          <p class="gallery-title">{{ name }} <span style="opacity:.75;font-size:12px">· {{ region }}</span></p>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  </div>
+
+  <!-- CTA -->
+  <div class="text-center mt-5">
+    <p class="text-muted">Want to list your crops?</p>
+    <a href="/userlogin" class="btn btn-primary me-2">Start Bidding</a>
+    <a href="/useraddcrop" class="btn btn-outline-success">List a Crop</a>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+  <img id="lightbox-img" src="" alt=""/>
+  <div class="lightbox-caption" id="lightbox-caption"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openLightbox(src, caption) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox-caption').textContent = caption;
+  document.getElementById('lightbox').classList.add('active');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+function filter(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.gallery-item').forEach(item => {
+    item.style.display = (cat === 'all' || item.dataset.category === cat) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

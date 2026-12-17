@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Track Order {{ order.order_code }} — AgriCrop{% endblock %}
+{% block head %}
+<style>
+.timeline { position:relative; padding-left:32px; }
+.timeline::before { content:''; position:absolute; left:10px; top:0; bottom:0; width:2px; background:#e0e0e0; }
+.tl-item { position:relative; margin-bottom:24px; }
+.tl-dot {
+  position:absolute; left:-26px; top:2px;
+  width:16px; height:16px; border-radius:50%;
+  background:#e0e0e0; border:2px solid #fff;
+  box-shadow:0 0 0 2px #e0e0e0;
+  display:flex;align-items:center;justify-content:center;
+}
+.tl-dot.done { background:#2e7d32; box-shadow:0 0 0 2px #2e7d32; }
+.tl-dot.active { background:#fff; border:2px solid #2e7d32; box-shadow:0 0 0 2px #2e7d32; }
+.tl-dot.done i, .tl-dot.active i { font-size:8px; color:#2e7d32; }
+.tl-dot.done i { color:#fff; }
+.tl-label { font-weight:600; font-size:14px; margin-bottom:2px; }
+.tl-desc  { font-size:12px; color:#6c757d; margin-bottom:2px; }
+.tl-time  { font-size:11px; color:#adb5bd; }
+.status-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 14px; border-radius:20px; font-weight:600; font-size:13px;
+}
+.eta-card { background:linear-gradient(135deg,#e8f5e9,#f1f8e9); border:1px solid #c8e6c9; }
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+</style>
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+<div class="row justify-content-center">
+<div class="col-lg-8">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+      <h4 class="fw-bold text-success mb-1"><i class="bi bi-geo-alt me-2"></i>Track Order</h4>
+      <div class="text-muted small">Order code: <strong>{{ order.order_code }}</strong></div>
+    </div>
+    <a href="/uservieworders" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>My Orders</a>
+  </div>
+
+  <!-- Status + ETA -->
+  {% if delivery %}
+  {% set status = delivery.status %}
+  {% set status_colors = {
+    'Pending':'warning','Confirmed':'info','Packed':'info',
+    'Dispatched':'primary','In Transit':'primary',
+    'Out for Delivery':'warning','Delivered':'success','Cancelled':'danger'
+  } %}
+  {% set sc = status_colors[status] if status in status_colors else 'secondary' %}
+  <div class="card p-4 mb-4 eta-card">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <div class="small text-muted mb-1">Current status</div>
+        <span class="status-badge bg-{{ sc }} bg-opacity-10 text-{{ sc }} border border-{{ sc }} border-opacity-25">
+          {% if status == 'Out for Delivery' %}<span class="pulse"><i class="bi bi-circle-fill" style="font-size:8px"></i></span>{% endif %}
+          {{ status }}
+        </span>
+      </div>
+      {% if status not in ['Delivered','Cancelled'] %}
+      <div class="text-center">
+        <div class="small text-muted mb-1">Estimated delivery</div>
+        <div class="fw-bold text-success">
+          {% if delivery.eta_days == 0 %}Today{% elif delivery.eta_days == 1 %}Tomorrow{% else %}{{ delivery.eta_days }} days{% endif %}
+        </div>
+      </div>
+      {% elif status == 'Delivered' %}
+      <div><span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-check-circle me-1"></i>Delivered!</span></div>
+      {% endif %}
+      <div class="text-end">
+        <div class="small text-muted mb-1">Courier</div>
+        <div class="fw-semibold small">{{ delivery.courier }}</div>
+        {% if delivery.courier_agent %}<div class="small text-muted">Agent: {{ delivery.courier_agent }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Live refresh bar -->
+  {% if status not in ['Delivered','Cancelled'] %}
+  <div class="d-flex align-items-center gap-2 mb-3 small text-muted">
+    <span class="pulse"><i class="bi bi-circle-fill text-success" style="font-size:8px"></i></span>
+    <span id="refresh-msg">Checking for updates...</span>
+    <button class="btn btn-link btn-sm p-0 ms-auto text-success" onclick="fetchStatus()">Refresh</button>
+  </div>
+  {% endif %}
+
+  <!-- Timeline -->
+  <div class="card p-4 mb-4">
+    <h6 class="fw-bold mb-4">Delivery Timeline</h6>
+
+    {% set all_stages = [
+      ('Pending',          'bi-clock',            'Order placed'),
+      ('Confirmed',        'bi-check-circle',     'Confirmed'),
+      ('Packed',           'bi-box-seam',         'Packed'),
+      ('Dispatched',       'bi-truck',            'Dispatched'),
+      ('In Transit',       'bi-arrow-right-circle','In transit'),
+      ('Out for Delivery', 'bi-bicycle',          'Out for delivery'),
+      ('Delivered',        'bi-house-check',      'Delivered'),
+    ] %}
+
+    {% set done_statuses = [] %}
+    {% for ev in delivery.timeline %}{% if done_statuses.append(ev.status) %}{% endif %}{% endfor %}
+
+    <div class="timeline">
+      {% for stage_status, icon, stage_label in all_stages %}
+        {% if stage_status != 'Cancelled' %}
+        {% set is_done   = stage_status in done_statuses %}
+        {% set is_active = stage_status == status and status not in ['Delivered'] %}
+        {% set is_current_event = namespace(val=none) %}
+        {% for ev in delivery.timeline %}
+          {% if ev.status == stage_status %}{% set is_current_event.val = ev %}{% endif %}
+        {% endfor %}
+
+        <div class="tl-item">
+          <div class="tl-dot {{ 'done' if is_done else ('active' if is_active else '') }}">
+            <i class="bi {{ icon }}" style="font-size:7px;color:{% if is_done %}#fff{% elif is_active %}#2e7d32{% else %}#adb5bd{% endif %}"></i>
+          </div>
+          <div class="tl-label" style="color:{% if is_done or is_active %}#212529{% else %}#adb5bd{% endif %}">
+            {{ stage_label }}
+          </div>
+          {% if is_current_event.val %}
+            <div class="tl-desc">{{ is_current_event.val.description }}</div>
+            <div class="tl-time">{{ is_current_event.val.timestamp.strftime('%d %b %Y, %I:%M %p') if is_current_event.val.timestamp else '' }}</div>
+          {% elif not is_done %}
+            <div class="tl-desc" style="color:#dee2e6">Upcoming</div>
+          {% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+
+      {% if status == 'Cancelled' %}
+      <div class="tl-item">
+        <div class="tl-dot done" style="background:#dc3545;box-shadow:0 0 0 2px #dc3545">
+          <i class="bi bi-x" style="font-size:8px;color:#fff"></i>
+        </div>
+        <div class="tl-label text-danger">Cancelled</div>
+        {% for ev in delivery.timeline %}
+          {% if ev.status == 'Cancelled' %}
+          <div class="tl-desc">{{ ev.description }}</div>
+          <div class="tl-time">{{ ev.timestamp.strftime('%d %b %Y, %I:%M %p') if ev.timestamp else '' }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Delivery address -->
+  <div class="card p-4 mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-house me-2"></i>Delivery Address</h6>
+    <div class="fw-semibold">{{ delivery.buyer_name }}</div>
+    <div class="text-muted">{{ delivery.buyer_address or 'Address not specified' }}</div>
+    {% if delivery.buyer_phone %}<div class="small text-muted mt-1"><i class="bi bi-telephone me-1"></i>{{ delivery.buyer_phone }}</div>{% endif %}
+  </div>
+
+  {% else %}
+  <!-- No delivery yet -->
+  <div class="card p-4 text-center text-muted mb-4">
+    <i class="bi bi-truck fs-2 mb-2"></i>
+    <p class="mb-0">Delivery record not yet created. Please check back shortly.</p>
+  </div>
+  {% endif %}
+
+  <!-- Order summary -->
+  <div class="card p-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-bag me-2"></i>Order Summary</h6>
+    <table class="table table-sm align-middle mb-2">
+      <thead><tr><th>Crop</th><th>Farmer</th><th>Qty</th><th class="text-end">Total</th></tr></thead>
+      <tbody>
+        {% for item in order['items'] %}
+        <tr>
+          <td>{{ item.CropName }}</td>
+          <td>{{ item.FarmerName }}</td>
+          <td>{{ item.Quantity }} kg</td>
+          <td class="text-end">Rs.{{ item.Total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr class="fw-bold"><td colspan="3" class="text-end">Grand Total</td><td class="text-end">Rs.{{ order.total }}</td></tr>
+      </tfoot>
+    </table>
+  </div>
+
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if delivery and delivery.status not in ['Delivered','Cancelled'] %}
+<script>
+const deliveryId = "{{ delivery.delivery_id }}";
+const initialStatus = "{{ delivery.status }}";
+let pollInterval;
+
+async function fetchStatus() {
+  document.getElementById('refresh-msg').textContent = 'Updating...';
+  try {
+    const r = await fetch('/delivery_status/' + deliveryId);
+    const d = await r.json();
+    document.getElementById('refresh-msg').textContent =
+      'Last updated: ' + new Date().toLocaleTimeString();
+
+    // Reload on ANY status change, not just Delivered/Cancelled —
+    // otherwise the timeline looks frozen for every stage in between.
+    if (d.status && d.status !== initialStatus) {
+      clearInterval(pollInterval);
+      location.reload();
+    }
+  } catch(e) {
+    document.getElementById('refresh-msg').textContent = 'Could not fetch update.';
+  }
+}
+
+// Poll every 60 seconds
+pollInterval = setInterval(fetchStatus, 60000);
+setTimeout(fetchStatus, 3000);
+</script>
+{% endif %}
+{% endblock %}

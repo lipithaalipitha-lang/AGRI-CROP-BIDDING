@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Staff Activity Logs — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-journal-text me-2"></i>Staff Activity Logs</h4>
+    <a href="/staffmainpage" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+  </div>
+
+  {% if logs %}
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Timestamp</th>
+            <th>Action</th>
+            <th>Details</th>
+            <th>Staff ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          {% set action_map = {
+            'crop_edited':   'warning',
+            'bid_accepted':  'success',
+            'user_blocked':  'danger',
+            'delivery_updated': 'info',
+            'order_cancelled':  'danger'
+          } %}
+          {% set badge = action_map[log.action] if log.action in action_map else 'secondary' %}
+          <tr>
+            <td class="text-muted small">
+              {{ log.timestamp.strftime('%d %b %Y, %H:%M') if log.timestamp else '—' }}
+            </td>
+            <td>
+              <span class="badge bg-{{ badge }}-subtle text-{{ badge }} border border-{{ badge }}-subtle">
+                {{ log.action | replace('_', ' ') | title }}
+              </span>
+            </td>
+            <td class="small">{{ log.details or '—' }}</td>
+            <td class="text-muted small font-monospace">{{ log.by_user }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="text-center text-muted py-5">
+    <i class="bi bi-journal-x fs-1 d-block mb-2"></i>
+    No activity logs found.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

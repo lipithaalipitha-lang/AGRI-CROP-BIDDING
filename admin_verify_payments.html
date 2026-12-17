@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Verify UPI Payments — Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-success mb-0">
+      <i class="bi bi-shield-check me-2"></i>UPI Payment Verification
+    </h4>
+    <a href="/adminmainpage" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ 'success' if cat == 'success' else 'danger' }} alert-dismissible fade show">
+        {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if not pending %}
+    <div class="alert alert-info">
+      <i class="bi bi-check-circle me-2"></i>No pending UPI payments to verify right now.
+    </div>
+  {% else %}
+    <p class="text-muted mb-3">
+      Check your <strong>Paytm / UPI app</strong> to confirm each payment was received before clicking Confirm.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Transaction Ref</th>
+            <th>Order Code</th>
+            <th>Amount</th>
+            <th>Buyer ID</th>
+            <th>Submitted At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in pending %}
+          <tr>
+            <td class="text-muted small">{{ loop.index }}</td>
+            <td><code>{{ p.txn_ref }}</code></td>
+            <td><strong>{{ p.get('order_code', '—') }}</strong></td>
+            <td class="text-success fw-bold">₹{{ p.get('amount', '—') }}</td>
+            <td><small class="text-muted">{{ p.get('user_id', '—') }}</small></td>
+            <td><small class="text-muted">{{ p.get('manual_at', p.get('created_at', '—')) }}</small></td>
+            <td>
+              <div class="d-flex gap-2">
+                <form method="POST" action="/admin_confirm_payment" onsubmit="return confirm('Confirm this payment was received?')">
+                  <input type="hidden" name="txn_ref"    value="{{ p.txn_ref }}">
+                  <input type="hidden" name="order_code" value="{{ p.get('order_code', '') }}">
+                  <button type="submit" class="btn btn-success btn-sm">
+                    <i class="bi bi-check-lg me-1"></i>Confirm
+                  </button>
+                </form>
+                <form method="POST" action="/admin_reject_payment" onsubmit="return confirm('Reject this payment? Buyer will need to repay.')">
+                  <input type="hidden" name="txn_ref"    value="{{ p.txn_ref }}">
+                  <input type="hidden" name="order_code" value="{{ p.get('order_code', '') }}">
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-x-lg me-1"></i>Reject
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Delivery Dashboard — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-truck me-2"></i>Delivery Dashboard</h4>
+    <div class="d-flex gap-2 flex-wrap">
+      <select id="status-filter" class="form-select form-select-sm" style="width:auto" onchange="filterTable()">
+        <option value="">All statuses</option>
+        {% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  {% set status_counts = {} %}
+  {% for d in deliveries %}
+    {% if d.status not in status_counts %}{% set _ = status_counts.update({d.status: 0}) %}{% endif %}
+    {% set _ = status_counts.update({d.status: status_counts[d.status] + 1}) %}
+  {% endfor %}
+  <div class="row g-3 mb-4">
+    {% for label, icon, color, key in [
+      ('Total','box-seam','secondary',none),
+      ('Pending','clock','warning','Pending'),
+      ('In Transit','truck','primary','In Transit'),
+      ('Out for Delivery','bicycle','warning','Out for Delivery'),
+      ('Delivered','house-check','success','Delivered'),
+    ] %}
+    <div class="col-6 col-md">
+      <div class="card p-3 text-center h-100">
+        <i class="bi bi-{{ icon }} fs-4 text-{{ color }} mb-1"></i>
+        <div class="fw-bold fs-5">
+          {% if key %}{{ status_counts.get(key, 0) }}{% else %}{{ deliveries|length }}{% endif %}
+        </div>
+        <div class="small text-muted">{{ label }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Table -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0" id="delivery-table">
+        <thead class="table-light">
+          <tr>
+            <th>Delivery ID</th>
+            <th>Order</th>
+            <th>Buyer</th>
+            <th>Address</th>
+            <th>Status</th>
+            <th>ETA</th>
+            <th>Agent</th>
+            <th>Update Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in deliveries %}
+          <tr data-status="{{ d.status }}">
+            <td><small class="text-muted fw-semibold">{{ d.delivery_id }}</small></td>
+            <td><small>{{ d.order_code }}</small></td>
+            <td>
+              <div class="fw-semibold small">{{ d.buyer_name }}</div>
+              <div class="text-muted" style="font-size:11px">{{ d.buyer_phone }}</div>
+            </td>
+            <td><small class="text-muted">{{ d.buyer_address or '—' }}</small></td>
+            <td>
+              {% set sc_map = {'Pending':'warning','Confirmed':'info','Packed':'info','Dispatched':'primary','In Transit':'primary','Out for Delivery':'warning','Delivered':'success','Cancelled':'danger'} %}
+              {% set sc = sc_map[d.status] if d.status in sc_map else 'secondary' %}
+              <span class="badge bg-{{ sc }}-subtle text-{{ sc }} border border-{{ sc }}-subtle">{{ d.status }}</span>
+            </td>
+            <td>
+              {% if d.status not in ['Delivered','Cancelled'] %}
+                <small>{{ d.eta_days }} day{{ 's' if d.eta_days != 1 else '' }}</small>
+              {% else %}—{% endif %}
+            </td>
+            <td><small>{{ d.courier_agent or '—' }}</small></td>
+            <td>
+              {% if d.status not in ['Delivered','Cancelled'] %}
+              <div class="d-flex gap-1 flex-wrap">
+                {% set next_statuses = {
+                  'Pending':['Confirmed','Cancelled'],
+                  'Confirmed':['Packed','Cancelled'],
+                  'Packed':['Dispatched','Cancelled'],
+                  'Dispatched':['In Transit'],
+                  'In Transit':['Out for Delivery'],
+                  'Out for Delivery':['Delivered'],
+                } %}
+                {% for ns in next_statuses.get(d.status, []) %}
+                  <a href="/update_delivery/{{ d.delivery_id }}/{{ ns|replace(' ','%20') }}"
+                     class="btn btn-sm {% if ns == 'Cancelled' %}btn-outline-danger{% elif ns == 'Delivered' %}btn-success{% else %}btn-outline-primary{% endif %}"
+                     onclick="return confirm('Mark as {{ ns }}?')"
+                     style="font-size:11px;padding:2px 8px">{{ ns }}</a>
+                {% endfor %}
+              </div>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No deliveries found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+  const val = document.getElementById('status-filter').value.toLowerCase();
+  document.querySelectorAll('#delivery-table tbody tr[data-status]').forEach(row => {
+    row.style.display = (!val || row.dataset.status.toLowerCase() === val) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

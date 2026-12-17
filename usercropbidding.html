@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Place Bid — {{ data.CropName }}{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:560px">
+  <div class="card p-4">
+    <div class="card-header mb-3">
+      <h4 class="mb-0"><i class="bi bi-hammer me-2"></i>Bid on {{ data.CropName }}</h4>
+    </div>
+
+    <div class="row g-2 mb-4">
+      <div class="col-4 text-center">
+        <div class="p-3 bg-light rounded">
+          <div class="fs-4 fw-bold text-success">{{ total_qty }}</div>
+          <small class="text-muted">Total qty (kg)</small>
+        </div>
+      </div>
+      <div class="col-4 text-center">
+        <div class="p-3 bg-light rounded">
+          <div class="fs-4 fw-bold text-warning">{{ used_qty }}</div>
+          <small class="text-muted">Allocated</small>
+        </div>
+      </div>
+      <div class="col-4 text-center">
+        <div class="p-3 bg-light rounded">
+          <div class="fs-4 fw-bold text-primary">{{ required_qty }}</div>
+          <small class="text-muted">Available</small>
+        </div>
+      </div>
+    </div>
+
+    <form method="POST">
+      <div class="mb-3">
+        <label class="form-label">Quantity (kg) <span class="text-muted small">max {{ required_qty }}</span></label>
+        <input type="number" name="qty" class="form-control" min="1" max="{{ required_qty }}" required/>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Your Bid Amount (₹/kg)</label>
+        <div class="input-group">
+          <span class="input-group-text">₹</span>
+          <input type="number" name="bid_amount" class="form-control" min="1" required/>
+        </div>
+      </div>
+      <button class="btn btn-primary w-100" {% if required_qty == 0 %}disabled{% endif %}>
+        {% if required_qty == 0 %}Fully Allocated{% else %}Submit Bid{% endif %}
+      </button>
+    </form>
+  </div>
+  <!-- Auto-bid section -->
+  <div class="card p-4 mt-3">
+    <h6 class="fw-semibold mb-1"><i class="bi bi-robot me-2 text-primary"></i>Set Auto-bid</h6>
+    <p class="text-muted small mb-3">We'll automatically outbid competitors up to your max price.</p>
+    <form method="POST" action="/set_autobid/{{ data.id }}">
+      <div class="row g-2">
+        <div class="col-6">
+          <label class="form-label small">Quantity (kg)</label>
+          <input type="number" name="qty" class="form-control form-control-sm" min="1" max="{{ required_qty }}" required/>
+        </div>
+        <div class="col-6">
+          <label class="form-label small">Max Bid (₹/kg)</label>
+          <input type="number" name="max_bid" class="form-control form-control-sm" min="1" required/>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-outline-primary btn-sm w-100" {% if required_qty == 0 %}disabled{% endif %}>
+            <i class="bi bi-robot me-1"></i>Activate Auto-bid
+          </button>
+        </div>
+      </div>
+    </form>
+    <div class="mt-2">
+      <a href="/crop_reviews/{{ data.id }}" class="small text-muted">
+        <i class="bi bi-star me-1"></i>View reviews for this crop
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

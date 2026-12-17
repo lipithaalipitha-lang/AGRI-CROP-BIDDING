@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Add Crop — AgriCrop{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:600px">
+    <div class="card shadow">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0">
+                <i class="bi bi-plus-circle me-2"></i>List a Crop
+            </h4>
+        </div>
+
+        <div class="card-body">
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-success">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/useraddcrop">
+
+                <div class="mb-3">
+                    <label class="form-label">Crop Name</label>
+                    <input
+                        type="text"
+                        name="cname"
+                        class="form-control"
+                        placeholder="Enter Crop Name"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Crop Type</label>
+                    <select name="ctype" class="form-select" required>
+                        <option value="">Select Crop Type</option>
+                        <option>Grain</option>
+                        <option>Vegetable</option>
+                        <option>Fruit</option>
+                        <option>Spice</option>
+                        <option>Oil Seed</option>
+                        <option>Fibre</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Quantity (kg)</label>
+                    <input
+                        type="number"
+                        name="qty"
+                        class="form-control"
+                        min="1"
+                        placeholder="Enter Quantity"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Base Price (₹/kg)</label>
+                    <input
+                        type="number"
+                        name="price"
+                        class="form-control"
+                        min="1"
+                        placeholder="Enter Price"
+                        required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Comments</label>
+                    <textarea
+                        name="comments"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Enter comments (optional)"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100">
+                    List Crop
+                </button>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

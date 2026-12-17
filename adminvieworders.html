@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Orders — Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-bag-check-fill me-2"></i>All Orders</h4>
+    <a href="/adminmainpage" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>#</th><th>Order Code</th><th>User ID</th><th>Items</th><th>Total</th><th>Status</th><th>Paid Via</th><th>Date</th></tr>
+      </thead>
+      <tbody>
+        {% for o in data %}
+        {% set status = o.get('status', '—') %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td><strong>{{ o.get('order_code','—') }}</strong></td>
+          <td><small class="text-muted">{{ o.get('userid','—') }}</small></td>
+          <td>{{ o.get('items', []) | length }}</td>
+          <td>₹{{ o.get('total','—') }}</td>
+          <td>
+            <span class="badge bg-{{ 'success' if status == 'Delivered' else 'warning text-dark' }}">
+              {{ status }}
+            </span>
+          </td>
+          <td><small>{{ o.get('paid_via', 'Razorpay') }}</small></td>
+          <td><small class="text-muted">{{ o.get('timestamp', '—') }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No orders found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

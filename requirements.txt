@@ -1,0 +1,9 @@
+flask>=3.0.0
+firebase-admin>=6.4.0
+razorpay>=1.4.1
+python-dotenv>=1.0.0
+werkzeug>=3.0.0
+requests>=2.31.0
+qrcode[pil]>=7.4.2
+Pillow>=10.0.0
+reportlab>=4.0.0

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Enter OTP — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:400px">
+  <div class="card p-4">
+    <div class="card-header text-center mb-3">
+      <h4 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Enter OTP</h4>
+    </div>
+    {% if msg %}<div class="msg-box msg-err">{{ msg }}</div>{% endif %}
+    <p class="text-muted small mb-3">Enter the 4-digit OTP sent to your email.</p>
+    <form method="POST" action="/verifyotp">
+      <div class="mb-3">
+        <label class="form-label">OTP</label>
+        <input type="number" name="otp" class="form-control form-control-lg text-center"
+               maxlength="4" required autofocus/>
+      </div>
+      <button class="btn btn-primary w-100">Verify OTP</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

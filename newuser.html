@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Register — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:580px">
+  <div class="card p-4">
+    <div class="card-header text-center mb-3">
+      <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Create Account</h4>
+    </div>
+    {% if msg %}<div class="msg-box {{ 'msg-ok' if 'successful' in msg else 'msg-err' }}">{{ msg }}</div>{% endif %}
+    <form method="POST" action="/newuser">
+      <div class="row g-3">
+        <div class="col-6">
+          <label class="form-label">First Name</label>
+          <input type="text" name="fname" class="form-control" required/>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Last Name</label>
+          <input type="text" name="lname" class="form-control" required/>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Username</label>
+          <input type="text" name="uname" class="form-control" required/>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Password</label>
+          <input type="password" name="pwd" class="form-control" required/>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" required/>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" name="phnum" class="form-control" required/>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Address</label>
+          <input type="text" name="address" class="form-control" required/>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-primary w-100">Register</button>
+        </div>
+        <div class="col-12 text-center small">
+          Already have an account? <a href="/userlogin">Login</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

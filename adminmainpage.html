@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — AgriCrop{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <h3 class="fw-bold text-success mb-4">
+        <i class="bi bi-speedometer2 me-2"></i>Admin Dashboard
+    </h3>
+
+    <div class="row g-4">
+
+        {% set tiles = [
+
+        ('/adminviewusers', 'people-fill', 'Users', 'View all registered users'),
+
+        ('/adminviewcrops', 'box-seam-fill', 'Crops', 'View all crop listings'),
+
+        ('/adminviewbidding', 'hammer', 'Bids', 'View all bids'),
+
+        ('/adminvieworders', 'bag-check-fill', 'Orders', 'View all orders'),
+
+        ('/adminviewstaffs', 'person-badge', 'Staff', 'Manage staff accounts'),
+
+        ('/adminaddstaff', 'person-plus', 'Add Staff', 'Create a new staff account'),
+
+        ('/adminviewcontacts', 'envelope-fill', 'Contacts', 'View contact messages'),
+
+        ('/adminviewreports', 'flag-fill', 'Reports', 'View reported queries'),
+
+        ('/admin_payouts', 'cash-stack', 'Farmer Payouts', 'Transfer payments to farmers'),
+
+        ('/adminrevenue', 'graph-up-arrow', 'Revenue', 'Revenue charts and platform KPIs'),
+
+        ('/admin_verify_payments', 'shield-check', 'Verify Payments', 'Confirm pending UPI payments')
+
+        ] %}
+
+        {% for url, icon, title, desc in tiles %}
+
+        <div class="col-lg-4 col-md-6">
+
+            <a href="{{ url }}" class="text-decoration-none">
+
+                <div class="card shadow-sm border-0 h-100 text-center p-4 dashboard-card">
+
+                    <div class="mb-3">
+                        <i class="bi bi-{{ icon }} fs-1 text-success"></i>
+                    </div>
+
+                    <h5 class="fw-bold text-dark">
+                        {{ title }}
+                    </h5>
+
+                    <p class="text-muted small mb-0">
+                        {{ desc }}
+                    </p>
+
+                </div>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<style>
+
+.dashboard-card{
+    transition:.25s;
+    border-radius:15px;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 10px 25px rgba(0,0,0,.15)!important;
+}
+
+</style>
+
+{% endblock %}

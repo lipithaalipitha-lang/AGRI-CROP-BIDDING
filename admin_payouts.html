@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Payouts — AgriCrop Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-cash-coin me-2"></i>Farmer Payouts</h4>
+    <a href="/adminmainpage" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Admin Home</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+          {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- KPI cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card p-3 text-center shadow-sm">
+        <i class="bi bi-hourglass-split fs-2 text-warning mb-1"></i>
+        <div class="fw-bold fs-4">&#8377;{{ "%.0f"|format(total_pending) }}</div>
+        <div class="text-muted small">Pending Payouts</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 text-center shadow-sm">
+        <i class="bi bi-check-circle fs-2 text-success mb-1"></i>
+        <div class="fw-bold fs-4">&#8377;{{ "%.0f"|format(total_paid) }}</div>
+        <div class="text-muted small">Total Paid Out</div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card p-3 text-center shadow-sm">
+        <i class="bi bi-list-ul fs-2 text-primary mb-1"></i>
+        <div class="fw-bold fs-4">{{ payouts|length }}</div>
+        <div class="text-muted small">Total Records</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="d-flex gap-2 mb-3">
+    <a href="/admin_payouts" class="btn btn-sm {{ 'btn-secondary' if not status_filter else 'btn-outline-secondary' }}">All</a>
+    <a href="/admin_payouts?status=Pending" class="btn btn-sm {{ 'btn-warning' if status_filter == 'Pending' else 'btn-outline-warning' }}">Pending</a>
+    <a href="/admin_payouts?status=Paid" class="btn btn-sm {{ 'btn-success' if status_filter == 'Paid' else 'btn-outline-success' }}">Paid</a>
+  </div>
+
+  <!-- Payouts table -->
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Farmer</th>
+            <th>Crop</th>
+            <th>Order</th>
+            <th>Amount</th>
+            <th>Bank / UPI</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in payouts %}
+          <tr>
+            <td>
+              <div class="fw-semibold small">{{ p.farmer_name or '—' }}</div>
+              <div class="text-muted" style="font-size:11px">{{ p.farmer_id }}</div>
+            </td>
+            <td><small>{{ p.crop_name or '—' }}</small></td>
+            <td><small class="text-muted">{{ p.order_code }}</small></td>
+            <td class="fw-bold text-success">&#8377;{{ "%.0f"|format(p.amount_inr) }}</td>
+            <td>
+              {% if p.upi_id %}
+                <div class="small"><i class="bi bi-phone me-1 text-primary"></i>{{ p.upi_id }}</div>
+              {% endif %}
+              {% if p.account_number %}
+                <div class="small text-muted">
+                  {{ p.account_holder }} · {{ p.account_number }} · {{ p.ifsc_code }}
+                </div>
+              {% endif %}
+              {% if not p.upi_id and not p.account_number %}
+                <span class="text-danger small"><i class="bi bi-exclamation-triangle me-1"></i>No bank info</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.status == 'Paid' %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle">Paid</span>
+              {% else %}
+                <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Pending</span>
+              {% endif %}
+            </td>
+            <td>
+              <small class="text-muted">
+                {{ p.created_at.strftime('%d %b %Y') if p.created_at else '—' }}
+              </small>
+              {% if p.paid_at %}
+                <div class="text-success" style="font-size:11px">
+                  Paid {{ p.paid_at.strftime('%d %b %Y') }}
+                </div>
+              {% endif %}
+            </td>
+            <td>
+              {% if p.status == 'Pending' %}
+              <button class="btn btn-success btn-sm" data-bs-toggle="modal"
+                      data-bs-target="#payModal"
+                      data-id="{{ p.id }}"
+                      data-farmer="{{ p.farmer_name }}"
+                      data-amount="{{ p.amount_inr }}"
+                      data-upi="{{ p.upi_id }}"
+                      data-acc="{{ p.account_number }}"
+                      data-ifsc="{{ p.ifsc_code }}">
+                <i class="bi bi-check-lg me-1"></i>Mark Paid
+              </button>
+              {% else %}
+                <span class="text-muted small">{{ p.admin_note or '—' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-4">No payout records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Mark Paid Modal -->
+<div class="modal fade" id="payModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-cash-coin me-2 text-success"></i>Mark as Paid</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/admin_mark_paid">
+        <div class="modal-body">
+          <input type="hidden" name="payout_id" id="modal-payout-id">
+          <p class="mb-2">Confirm you have manually transferred:</p>
+          <div class="alert alert-success py-2">
+            <strong id="modal-amount"></strong> to <strong id="modal-farmer"></strong>
+          </div>
+          <div id="modal-bank-info" class="text-muted small mb-3"></div>
+          <div class="mb-3">
+            <label class="form-label">Note <span class="text-muted">(optional — e.g. UTR number)</span></label>
+            <input type="text" name="admin_note" class="form-control"
+                   placeholder="e.g. UTR: 4059234832">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-lg me-1"></i>Confirm Payment Done
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const payModal = document.getElementById('payModal');
+  payModal.addEventListener('show.bs.modal', e => {
+    const btn = e.relatedTarget;
+    document.getElementById('modal-payout-id').value = btn.dataset.id;
+    document.getElementById('modal-farmer').textContent  = btn.dataset.farmer;
+    document.getElementById('modal-amount').textContent  = '₹' + parseFloat(btn.dataset.amount).toFixed(0);
+    let bankInfo = '';
+    if (btn.dataset.upi)  bankInfo += 'UPI: ' + btn.dataset.upi + '  ';
+    if (btn.dataset.acc)  bankInfo += 'A/C: ' + btn.dataset.acc + ' · IFSC: ' + btn.dataset.ifsc;
+    document.getElementById('modal-bank-info').textContent = bankInfo || 'No bank details saved.';
+  });
+</script>
+{% endblock %}

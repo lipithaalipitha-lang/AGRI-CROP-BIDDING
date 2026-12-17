@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}AgriCrop — Online Agricultural Bidding{% endblock %}
+{% block content %}
+
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="display-4 fw-bold mb-3"><i class="bi bi-flower2 me-2"></i>AgriCrop Bidding</h1>
+    <p class="lead mb-4">Connect farmers and buyers — bid on fresh crops directly from the source.</p>
+    <div class="dropdown d-inline-block me-2">
+      <button class="btn btn-light btn-lg dropdown-toggle" type="button" id="getStartedDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        Get Started
+      </button>
+      <ul class="dropdown-menu" aria-labelledby="getStartedDropdown">
+        <li>
+          <a class="dropdown-item" href="/adminlogin">
+            <i class="bi bi-shield-lock-fill me-2 text-danger"></i>Admin Login
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item" href="/userlogin">
+            <i class="bi bi-person-fill me-2 text-success"></i>User Login
+          </a>
+        </li>
+        <li>
+          <a class="dropdown-item" href="/stafflogin">
+            <i class="bi bi-person-badge-fill me-2 text-primary"></i>Staff Login
+          </a>
+        </li>
+      </ul>
+    </div>
+    <a href="/about" class="btn btn-outline-light btn-lg">Learn More</a>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="card h-100 p-4">
+          <i class="bi bi-people-fill fs-1 text-success mb-3"></i>
+          <h5>Verified Farmers</h5>
+          <p class="text-muted">Browse listings from verified farmers across regions.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 p-4">
+          <i class="bi bi-graph-up-arrow fs-1 text-warning mb-3"></i>
+          <h5>Live Bidding</h5>
+          <p class="text-muted">Place bids in real time and get the best price.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 p-4">
+          <i class="bi bi-shield-check fs-1 text-primary mb-3"></i>
+          <h5>Secure Payments</h5>
+          <p class="text-muted">Pay safely via Razorpay with instant order confirmation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

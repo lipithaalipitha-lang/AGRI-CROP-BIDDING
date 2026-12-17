@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My Profile — AgriCrop{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:560px">
+  <div class="card p-4">
+    <div class="card-header mb-3">
+      <h4 class="mb-0"><i class="bi bi-person-circle me-2"></i>My Profile</h4>
+    </div>
+    <table class="table table-borderless">
+      <tbody>
+        <tr><th style="width:40%">Name</th><td>{{ data.FirstName }} {{ data.LastName }}</td></tr>
+        <tr><th>Username</th><td>{{ data.UserName }}</td></tr>
+        <tr><th>Email</th><td>{{ data.EmailId }}</td></tr>
+        <tr><th>Phone</th><td>{{ data.PhoneNumber }}</td></tr>
+        <tr><th>Address</th><td>{{ data.Address }}</td></tr>
+      </tbody>
+    </table>
+    <a href="/usermainpage" class="btn btn-outline-secondary btn-sm">Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

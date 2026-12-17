@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Contacts — Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold text-success mb-0"><i class="bi bi-envelope-fill me-2"></i>Contact Messages</h4>
+    <a href="/adminmainpage" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead><tr><th>#</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th></tr></thead>
+      <tbody>
+        {% for c in data %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td>{{ c.ContactName }}</td>
+          <td>{{ c.EmailId }}</td>
+          <td>{{ c.Subject }}</td>
+          <td><small>{{ c.Message }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No messages found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
